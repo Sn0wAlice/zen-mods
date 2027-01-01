@@ -34,7 +34,10 @@
   --qnt-tint: color-mix(in srgb, var(--zen-primary-color, AccentColor) 60%, var(--qnt-text));
   --qnt-hover: color-mix(in srgb, var(--qnt-tint) 16%, transparent);
 
-  --panel-background-color: light-dark(#fcfcfd, #1b1b1f) !important;
+  --qnt-background: light-dark(#fcfcfd, #1b1b1f);
+  --panel-background-color: var(--qnt-background) !important;
+  /* On macOS, Zen paints menus with this one, which is translucent by default. */
+  --zen-panel-translucent-background: var(--qnt-background) !important;
   --panel-text-color: var(--qnt-text) !important;
   --panel-border-color: var(--qnt-line) !important;
   --panel-border-radius: 14px !important;
@@ -100,27 +103,6 @@
     margin-inline: 12px -2px !important;
     fill: var(--qnt-text) !important;
     opacity: 0.4 !important;
-  }
-
-  /* Section heading */
-  & > menucaption {
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 8px 10px 5px !important;
-    color: var(--qnt-muted) !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-
-    &:not(:first-child) {
-      margin-top: 6px !important;
-      padding-top: 11px !important;
-      border-top: 1px solid var(--qnt-line) !important;
-      border-radius: 0 !important;
-    }
-
-    & > .menu-icon {
-      display: none !important;
-    }
   }
 
   & > menuseparator {

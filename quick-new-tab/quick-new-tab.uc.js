@@ -62,7 +62,7 @@
     const popup = createPopup();
     // Filled on first open, so a big library doesn't slow the menu down.
     popup.addEventListener("popupshowing", (e) => {
-      if (e.target === popup && !popup.hasChildNodes()) fill(popup, [{ folder }]);
+      if (e.target === popup && !popup.hasChildNodes()) fill(popup, createNodes(folder));
     });
     menu.append(popup);
     return menu;
@@ -83,34 +83,39 @@
     return nodes;
   }
 
-  function fill(popup, sections) {
-    const groups = sections
-      .map(({ title, folder }) => ({ title, nodes: createNodes(folder) }))
-      .filter(({ nodes }) => nodes.length);
-    for (const { title, nodes } of groups) {
-      // A single section needs no heading.
-      if (title && groups.length > 1) popup.append(createItem("menucaption", title));
-      popup.append(...nodes);
-    }
-    if (!groups.length) {
+  function fill(popup, nodes) {
+    if (!nodes.length) {
       const empty = createItem("menuitem", "No bookmarks");
       empty.setAttribute("disabled", "true");
-      popup.append(empty);
+      nodes = [empty];
     }
+    popup.append(...nodes);
+  }
+
+  // The bookmarks bar is listed directly, the other places are folders below it.
+  function createRootNodes(bar, others) {
+    const nodes = createNodes(bar);
+    const filled = others.filter((folder) => createNodes(folder).length);
+    // With nothing else to show, one lone folder would only add a click.
+    if (!nodes.length && filled.length === 1) return createNodes(filled[0]);
+    if (nodes.length && filled.length) {
+      nodes.push(document.createXULElement("menuseparator"));
+    }
+    return [...nodes, ...filled.map(createFolder)];
   }
 
   async function openMenu(button) {
     const request = ++menuRequest;
     const { toolbarGuid, menuGuid, unfiledGuid, mobileGuid } = PlacesUtils.bookmarks;
-    const sections = await Promise.all(
+    const [bar, ...others] = await Promise.all(
       [
         ["Bookmarks bar", toolbarGuid],
         ["Bookmarks menu", menuGuid],
         ["Other bookmarks", unfiledGuid],
-        ["Mobile", mobileGuid],
+        ["Mobile bookmarks", mobileGuid],
       ].map(async ([title, guid]) => ({
+        ...(await PlacesUtils.promiseBookmarksTree(guid)),
         title,
-        folder: await PlacesUtils.promiseBookmarksTree(guid),
       }))
     );
     // Clicked again or unloaded while the bookmarks were being read.
@@ -119,7 +124,7 @@
     document.getElementById(MENU_ID)?.remove();
     const popup = createPopup();
     popup.id = MENU_ID;
-    fill(popup, sections);
+    fill(popup, createRootNodes(bar, others));
     popup.addEventListener("popuphidden", (e) => {
       if (e.target !== popup) return;
       button.removeAttribute("open");
