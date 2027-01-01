@@ -1,0 +1,11 @@
+{
+  "id": "sn0walice-zen-mods-catalogue",
+  "name": "zen-mods (catalogue, install a single mod instead)",
+  "description": "This is a catalogue, not a mod. Install a mod with its folder URL, see the README.",
+  "homepage": "https://github.com/Sn0wAlice/zen-mods",
+  "author": "Sn0wAlice",
+  "version": "1.0.0",
+  "createdAt": "2027-01-01",
+  "updatedAt": "2027-01-01T10:00:00Z",
+  "fork": ["zen"]
+}

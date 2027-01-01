@@ -1,0 +1,18 @@
+{
+  "id": "sn0walice-mute-all",
+  "name": "Mute All",
+  "description": "Alt+Shift+M mutes every tab playing sound. Press again to unmute them.",
+  "homepage": "https://github.com/Sn0wAlice/zen-mods/tree/main/mute-all",
+  "readme": "https://raw.githubusercontent.com/Sn0wAlice/zen-mods/main/mute-all/README.md",
+  "author": "Sn0wAlice",
+  "version": "0.1.0",
+  "createdAt": "2027-01-01",
+  "updatedAt": "2027-01-01T10:00:00Z",
+  "supportsUnload": true,
+  "scripts": {
+    "mute-all.uc.js": {
+      "include": ["chrome://browser/content/browser.xhtml"]
+    }
+  },
+  "fork": ["zen"]
+}
