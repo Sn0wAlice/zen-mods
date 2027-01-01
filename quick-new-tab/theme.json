@@ -1,0 +1,21 @@
+{
+  "id": "sn0walice-quick-new-tab",
+  "name": "Quick New Tab",
+  "description": "Adds a + button in the address bar, next to the site settings icon, to open a new tab.",
+  "homepage": "https://github.com/Sn0wAlice/zen-mods/tree/main/quick-new-tab",
+  "readme": "https://raw.githubusercontent.com/Sn0wAlice/zen-mods/main/quick-new-tab/README.md",
+  "author": "Sn0wAlice",
+  "version": "0.1.0",
+  "createdAt": "2027-01-01",
+  "updatedAt": "2027-01-01T10:10:00Z",
+  "supportsUnload": true,
+  "style": {
+    "chrome": "chrome.css"
+  },
+  "scripts": {
+    "quick-new-tab.uc.js": {
+      "include": ["chrome://browser/content/browser.xhtml"]
+    }
+  },
+  "fork": ["zen"]
+}

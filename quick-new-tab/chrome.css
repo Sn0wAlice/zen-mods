@@ -1,0 +1,24 @@
+/* Mirrors Zen's own #zen-site-data-icon-button, so the + looks native.
+   Sine loads this as a user sheet: without !important, Zen's own rules win. */
+#sn0walice-quick-new-tab {
+  display: flex !important;
+  padding: 0 var(--zen-space-4, 4px) !important;
+  border-radius: var(--urlbar-icon-border-radius) !important;
+
+  & image {
+    width: 18px !important;
+    height: 18px !important;
+    /* A mask, because Firefox ignores context-fill in SVGs loaded from disk. */
+    background: currentColor !important;
+    mask: url("plus-box.svg") center / 18px no-repeat !important;
+    opacity: 0.7 !important;
+    pointer-events: none !important;
+  }
+}
+
+/* Hidden in the same cases as Zen's icon: empty tab, popup window, open address bar. */
+:root[zen-has-empty-tab="true"] #sn0walice-quick-new-tab,
+:root[zen-browser-toolbar-navigation] #sn0walice-quick-new-tab,
+#urlbar[breakout-extend] #sn0walice-quick-new-tab {
+  display: none !important;
+}
