@@ -20,6 +20,7 @@
       <h1>Containers</h1>
       <ul id="list"></ul>
       <button id="new" type="button">New container</button>
+      <button id="setup-open" type="button" aria-pressed="false">Extensions</button>
     </nav>
 
     <main id="empty" hidden>
@@ -27,9 +28,19 @@
       <p>A container is a second Zen with its own logins, history and extensions.</p>
     </main>
 
+    <main id="setup" hidden>
+      <h2>Extensions for new containers</h2>
+      <p>
+        Checked extensions are copied from this Zen into each container you create from now on, without their
+        settings. Containers you already have don't change.
+      </p>
+      <div id="extensions"></div>
+    </main>
+
     <main id="details" hidden>
       <header>
         <h2 id="title"></h2>
+        <button id="duplicate" type="button">Duplicate</button>
         <button id="open" class="primary" type="button">Open</button>
       </header>
       <p id="running" role="status"></p>
@@ -57,6 +68,13 @@
         </fieldset>
       </section>
 
+      <section class="field">
+        <label for="sites">Sites that always open here</label>
+        <textarea id="sites" rows="3" placeholder="github.com" spellcheck="false"></textarea>
+        <p>One per line, subdomains included. Opening one from your main Zen sends it to this container.</p>
+        <p id="sites-problem" class="problem" role="alert"></p>
+      </section>
+
       <section id="advanced">
         <h3>Advanced</h3>
 
@@ -72,6 +90,11 @@
             <input id="proxy-port" type="number" min="1" max="65535" placeholder="Port" aria-label="Proxy port" />
           </div>
           <p>All traffic and DNS goes through it. If it is down, everything is blocked and a page tells you so.</p>
+          <div class="check">
+            <button id="check" type="button">Check exit IP</button>
+            <span id="exit" role="status"></span>
+          </div>
+          <p>Asks cloudflare.com which address it sees, only when you click.</p>
         </div>
 
         <div class="field">
@@ -80,7 +103,7 @@
           <p>Leave empty for Zen's default. Not used with a proxy, which resolves names itself.</p>
         </div>
 
-        <p id="problem" role="alert"></p>
+        <p id="problem" class="problem" role="alert"></p>
 
         <moz-toggle
           id="blockWebrtc"

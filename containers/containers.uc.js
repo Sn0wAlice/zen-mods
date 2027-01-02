@@ -7,14 +7,22 @@
   const ID = "sn0walice-containers";
   const MENU_ID = `${ID}-menu`;
   const PANEL_ID = `${ID}-panel`;
+  const LINK_ID = `${ID}-link`;
   const ANCHOR_ID = "zen-site-data-icon-button";
   const READY = "browser-delayed-startup-finished";
 
   const BASE = `chrome://sine/content/${ID}`;
 
-  const { listContainers, createContainer, openContainer } = ChromeUtils.importESModule(
-    `${BASE}/containers.sys.mjs`
-  );
+  const {
+    attach,
+    detach,
+    listContainers,
+    knownContainers,
+    createContainer,
+    createDisposable,
+    openContainer,
+    isWebLink,
+  } = ChromeUtils.importESModule(`${BASE}/containers.sys.mjs`);
 
   // Sine can load a script twice in the same window: drop the older copy first.
   const INSTANCE = "__sn0walice_containers";
@@ -43,6 +51,27 @@
     return item;
   }
 
+  // One item per container, then a separator if there are any.
+  function createContainerItems(containers, url) {
+    const items = containers.map((container) => {
+      const item = createItem(container.name, () =>
+        openContainer(container, url).catch(reportError)
+      );
+      // Same classes and attribute as Firefox's own container menus.
+      item.className = `menuitem-iconic identity-icon-${container.icon} identity-color-${container.color}`;
+      item.setAttribute("data-usercontextid", "0");
+      return item;
+    });
+    if (items.length) items.push(document.createXULElement("menuseparator"));
+    return items;
+  }
+
+  function openDisposable(url) {
+    createDisposable()
+      .then((container) => openContainer(container, url))
+      .catch(reportError);
+  }
+
   function showPopup(popup, button) {
     popup.addEventListener("popuphidden", (e) => {
       if (e.target !== popup) return;
@@ -67,20 +96,36 @@
     // Otherwise macOS may draw its own system menu, without the icon colors.
     popup.setAttribute("nonnative", "true");
 
-    for (const container of containers) {
-      const item = createItem(container.name, () =>
-        openContainer(container).catch(reportError)
-      );
-      // Same classes and attribute as Firefox's own container menus.
-      item.className = `menuitem-iconic identity-icon-${container.icon} identity-color-${container.color}`;
-      item.setAttribute("data-usercontextid", "0");
-      popup.append(item);
-    }
-    if (containers.length) popup.append(document.createXULElement("menuseparator"));
+    popup.append(...createContainerItems(containers));
     popup.append(createItem("New container…", () => openPanel(button).catch(reportError)));
+    popup.append(createItem("New disposable container", () => openDisposable()));
     popup.append(createItem("Manage containers…", openSettings));
 
     showPopup(popup, button);
+  }
+
+  // --- Right click on a link ---
+
+  const pageMenu = document.getElementById("contentAreaContextMenu");
+
+  function onPageMenu(e) {
+    if (e.target !== pageMenu) return;
+    const menu = document.getElementById(LINK_ID);
+    const url = window.gContextMenu?.onLink ? window.gContextMenu.linkURL : "";
+    menu.hidden = !isWebLink(url);
+    menu.menupopup.replaceChildren(
+      ...createContainerItems(knownContainers(), url),
+      createItem("New disposable container", () => openDisposable(url))
+    );
+  }
+
+  function addLinkMenu() {
+    const menu = document.createXULElement("menu");
+    menu.id = LINK_ID;
+    menu.setAttribute("label", "Open Link in Container");
+    menu.append(document.createXULElement("menupopup"));
+    document.getElementById("context-openlinkintab").after(menu);
+    pageMenu.addEventListener("popupshowing", onPageMenu);
   }
 
   // --- New container panel ---
@@ -192,13 +237,19 @@
 
   function destroy() {
     stopObserving();
+    detach(window);
     menuRequest++;
-    for (const id of [MENU_ID, PANEL_ID, ID]) document.getElementById(id)?.remove();
+    pageMenu.removeEventListener("popupshowing", onPageMenu);
+    for (const id of [MENU_ID, PANEL_ID, LINK_ID, ID]) document.getElementById(id)?.remove();
     delete window[INSTANCE];
   }
 
   window[INSTANCE] = destroy;
   window.addUnloadListener?.(destroy);
+  window.addEventListener("unload", () => detach(window), { once: true });
+
+  attach(window).catch((err) => console.error("[Containers]", err));
+  addLinkMenu();
 
   // In a window that is still starting, Zen may not have built its icon yet.
   if (!addButton()) {

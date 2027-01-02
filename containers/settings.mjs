@@ -10,6 +10,11 @@ const {
   openContainer,
   isRunning,
   problemOf,
+  siteOf,
+  checkExit,
+  listExtensions,
+  chosenExtensions,
+  chooseExtensions,
 } = ChromeUtils.importESModule(
   "chrome://sine/content/sn0walice-containers/containers.sys.mjs"
 );
@@ -68,6 +73,8 @@ function renderCurrent() {
   $("proxy-host").hidden = $("proxy-port").hidden = !proxied;
   $("dns").disabled = proxied;
   $("problem").textContent = problemOf(current);
+  const wrong = current.sites.filter((site) => !siteOf(site));
+  $("sites-problem").textContent = wrong.length ? `Not a site: ${wrong.join(", ")}` : "";
 
   const row = [...$("list").querySelectorAll("button")].find(
     (button) => button.dataset.path === current.path
@@ -96,6 +103,9 @@ function update(changes) {
 
 function select(container) {
   current = container;
+  $("setup").hidden = true;
+  $("setup-open").setAttribute("aria-pressed", "false");
+  $("exit").textContent = "";
   $("empty").hidden = !!container;
   $("details").hidden = !container;
   renderList();
@@ -130,6 +140,7 @@ function select(container) {
   $("proxy-host").value = container.proxy.host;
   $("proxy-port").value = container.proxy.port || "";
   $("dns").value = container.dns;
+  $("sites").value = container.sites.join("\n");
   for (const key of SWITCHES) $(key).pressed = container[key];
   renderCurrent();
   renderRunning();
@@ -156,6 +167,14 @@ for (const id of ["proxy-type", "proxy-host", "proxy-port"]) {
     })
   );
 }
+$("sites").addEventListener("input", () =>
+  update({
+    sites: $("sites")
+      .value.split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean),
+  })
+);
 $("dns").addEventListener("input", () => update({ dns: $("dns").value.trim() }));
 for (const key of SWITCHES) {
   $(key).addEventListener("toggle", () => update({ [key]: $(key).pressed }));
@@ -171,6 +190,62 @@ $("new").addEventListener(
     });
     (await reload(path)).focus();
   })
+);
+
+$("duplicate").addEventListener(
+  "click",
+  run(async () => {
+    // Only the settings. A site can't always open in two containers.
+    const { path } = await createContainer({
+      ...current,
+      name: `${current.name} copy`,
+      sites: [],
+      disposable: false,
+    });
+    (await reload(path)).focus();
+  })
+);
+
+$("check").addEventListener("click", async () => {
+  const container = current;
+  $("check").disabled = true;
+  $("exit").textContent = "Checking…";
+  let result;
+  try {
+    const { ip, country } = await checkExit(container);
+    result = country ? `${ip} (${country})` : ip;
+  } catch (err) {
+    result = err.message;
+  }
+  $("check").disabled = false;
+  if (current === container) $("exit").textContent = result;
+});
+
+$("setup-open").addEventListener(
+  "click",
+  run(async () => {
+    const extensions = await listExtensions();
+    const chosen = chosenExtensions();
+    $("extensions").replaceChildren(
+      ...extensions.map(({ id, name }) => {
+        const box = document.createElement("moz-checkbox");
+        box.label = name;
+        box.value = id;
+        box.checked = chosen.includes(id);
+        return box;
+      })
+    );
+    if (!extensions.length) $("extensions").textContent = "This Zen has no extensions to copy.";
+    select(null);
+    $("empty").hidden = true;
+    $("setup").hidden = false;
+    $("setup-open").setAttribute("aria-pressed", "true");
+  })
+);
+$("extensions").addEventListener("change", () =>
+  chooseExtensions(
+    [...$("extensions").children].filter((box) => box.checked).map((box) => box.value)
+  )
 );
 
 $("open").addEventListener(
@@ -209,7 +284,7 @@ $("delete").addEventListener(
 
 // Containers can be created from the button, or quit, while this tab is hidden.
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) reload(current?.path).catch(reportError);
+  if (!document.hidden && $("setup").hidden) reload(current?.path).catch(reportError);
 });
 window.addEventListener("focus", renderRunning);
 
