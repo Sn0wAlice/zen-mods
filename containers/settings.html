@@ -57,6 +57,53 @@
         </fieldset>
       </section>
 
+      <section id="advanced">
+        <h3>Advanced</h3>
+
+        <div class="field">
+          <label for="proxy-type">Proxy</label>
+          <div class="inputs">
+            <select id="proxy-type">
+              <option value="system">Same as the system</option>
+              <option value="http">HTTP</option>
+              <option value="socks5">SOCKS5</option>
+            </select>
+            <input id="proxy-host" type="text" placeholder="Host" aria-label="Proxy host" spellcheck="false" />
+            <input id="proxy-port" type="number" min="1" max="65535" placeholder="Port" aria-label="Proxy port" />
+          </div>
+          <p>All traffic and DNS goes through it. If it is down, everything is blocked and a page tells you so.</p>
+        </div>
+
+        <div class="field">
+          <label for="dns">Encrypted DNS server</label>
+          <input id="dns" type="text" placeholder="https://dns.quad9.net/dns-query" spellcheck="false" />
+          <p>Leave empty for Zen's default. Not used with a proxy, which resolves names itself.</p>
+        </div>
+
+        <p id="problem" role="alert"></p>
+
+        <moz-toggle
+          id="blockWebrtc"
+          label="Block WebRTC"
+          description="No direct connections to other devices. Breaks video calls."
+        ></moz-toggle>
+        <moz-toggle
+          id="resistFingerprinting"
+          label="Resist fingerprinting"
+          description="Hides your time zone, language, screen and hardware. Some sites may look or work differently."
+        ></moz-toggle>
+        <moz-toggle
+          id="httpsOnly"
+          label="HTTPS only"
+          description="Warns before opening a site that isn't encrypted."
+        ></moz-toggle>
+        <moz-toggle
+          id="clearOnQuit"
+          label="Clear everything on quit"
+          description="Erases cookies, logins, history, cache and site permissions each time the container closes."
+        ></moz-toggle>
+      </section>
+
       <section class="danger">
         <div>
           <h3>Delete this container</h3>

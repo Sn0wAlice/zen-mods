@@ -9,9 +9,12 @@ const {
   deleteContainer,
   openContainer,
   isRunning,
+  problemOf,
 } = ChromeUtils.importESModule(
   "chrome://sine/content/sn0walice-containers/containers.sys.mjs"
 );
+
+const SWITCHES = ["blockWebrtc", "resistFingerprinting", "httpsOnly", "clearOnQuit"];
 
 const $ = (id) => document.getElementById(id);
 
@@ -60,6 +63,11 @@ function renderCurrent() {
   paint($("preview"), current);
   $("preview").style.setProperty("--outline", `${current.outline}px`);
   $("preview").dataset.badge = current.badge;
+
+  const proxied = current.proxy.type !== "system";
+  $("proxy-host").hidden = $("proxy-port").hidden = !proxied;
+  $("dns").disabled = proxied;
+  $("problem").textContent = problemOf(current);
 
   const row = [...$("list").querySelectorAll("button")].find(
     (button) => button.dataset.path === current.path
@@ -118,6 +126,11 @@ function select(container) {
       input.checked = input.value === String(container[key]);
     }
   }
+  $("proxy-type").value = container.proxy.type;
+  $("proxy-host").value = container.proxy.host;
+  $("proxy-port").value = container.proxy.port || "";
+  $("dns").value = container.dns;
+  for (const key of SWITCHES) $(key).pressed = container[key];
   renderCurrent();
   renderRunning();
   return editor;
@@ -131,6 +144,22 @@ async function reload(path) {
 
 $("outline").addEventListener("change", (e) => update({ outline: Number(e.target.value) }));
 $("badge").addEventListener("change", (e) => update({ badge: e.target.value }));
+
+for (const id of ["proxy-type", "proxy-host", "proxy-port"]) {
+  $(id).addEventListener("input", () =>
+    update({
+      proxy: {
+        type: $("proxy-type").value,
+        host: $("proxy-host").value.trim(),
+        port: Math.trunc(Number($("proxy-port").value)) || 0,
+      },
+    })
+  );
+}
+$("dns").addEventListener("input", () => update({ dns: $("dns").value.trim() }));
+for (const key of SWITCHES) {
+  $(key).addEventListener("toggle", () => update({ [key]: $(key).pressed }));
+}
 
 $("new").addEventListener(
   "click",

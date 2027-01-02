@@ -254,6 +254,61 @@ fieldset {
   }
 }
 
+#advanced {
+  display: grid;
+  gap: 20px;
+  margin-top: 8px;
+  padding-top: 24px;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+
+  & h3 {
+    font-size: 1.2em;
+    font-weight: 600;
+  }
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+
+  & > label {
+    font-weight: 600;
+  }
+
+  & p {
+    font-size: 0.9em;
+    opacity: 0.7;
+  }
+
+  & input,
+  & select {
+    margin: 0;
+  }
+}
+
+.inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  & #proxy-host {
+    flex: 1;
+    min-width: 160px;
+  }
+
+  & #proxy-port {
+    width: 100px;
+  }
+}
+
+#problem {
+  color: var(--text-color-error, #d70022);
+
+  &:empty {
+    display: none;
+  }
+}
+
 .danger {
   display: flex;
   align-items: center;

@@ -5,9 +5,9 @@
   "homepage": "https://github.com/Sn0wAlice/zen-mods/tree/main/containers",
   "readme": "https://raw.githubusercontent.com/Sn0wAlice/zen-mods/main/containers/README.md",
   "author": "Sn0wAlice",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "createdAt": "2027-01-02",
-  "updatedAt": "2027-01-02T12:00:00Z",
+  "updatedAt": "2027-01-02T14:00:00Z",
   "supportsUnload": true,
   "style": {
     "chrome": "chrome.css"
