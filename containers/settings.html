@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src chrome: resource:; img-src chrome: resource: data:; object-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Containers</title>
+    <link rel="icon" href="resource://usercontext-content/fence.svg" />
+    <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
+    <link rel="stylesheet" href="chrome://browser/skin/usercontext/container-editor.css" />
+    <link rel="stylesheet" href="settings.css" />
+    <script type="module" src="settings.mjs"></script>
+  </head>
+  <body>
+    <nav aria-label="Containers">
+      <h1>Containers</h1>
+      <ul id="list"></ul>
+      <button id="new" type="button">New container</button>
+    </nav>
+
+    <main id="empty" hidden>
+      <h2>No containers yet</h2>
+      <p>A container is a second Zen with its own logins, history and extensions.</p>
+    </main>
+
+    <main id="details" hidden>
+      <header>
+        <h2 id="title"></h2>
+        <button id="open" class="primary" type="button">Open</button>
+      </header>
+      <p id="running" role="status"></p>
+
+      <div id="preview" aria-hidden="true">
+        <div class="sidebar"><i></i><i></i><i></i></div>
+        <div class="page"></div>
+        <span class="badge"></span>
+      </div>
+
+      <section id="editor"></section>
+
+      <section class="row">
+        <fieldset id="outline">
+          <legend>Outline</legend>
+          <label><input type="radio" name="outline" value="2" /><span>Thin</span></label>
+          <label><input type="radio" name="outline" value="3" /><span>Medium</span></label>
+          <label><input type="radio" name="outline" value="6" /><span>Thick</span></label>
+        </fieldset>
+        <fieldset id="badge">
+          <legend>Icon position</legend>
+          <label><input type="radio" name="badge" value="bottom" /><span>Bottom right</span></label>
+          <label><input type="radio" name="badge" value="top" /><span>Top right</span></label>
+          <label><input type="radio" name="badge" value="hidden" /><span>Hidden</span></label>
+        </fieldset>
+      </section>
+
+      <section class="danger">
+        <div>
+          <h3>Delete this container</h3>
+          <p>Erases its logins, history, bookmarks and extensions for good.</p>
+        </div>
+        <button id="delete" type="button">Delete…</button>
+      </section>
+    </main>
+  </body>
+</html>

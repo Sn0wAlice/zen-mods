@@ -1,0 +1,21 @@
+{
+  "id": "sn0walice-containers",
+  "name": "Containers",
+  "description": "Opens isolated Zen instances from the address bar, each with its own color and icon.",
+  "homepage": "https://github.com/Sn0wAlice/zen-mods/tree/main/containers",
+  "readme": "https://raw.githubusercontent.com/Sn0wAlice/zen-mods/main/containers/README.md",
+  "author": "Sn0wAlice",
+  "version": "0.2.0",
+  "createdAt": "2027-01-02",
+  "updatedAt": "2027-01-02T12:00:00Z",
+  "supportsUnload": true,
+  "style": {
+    "chrome": "chrome.css"
+  },
+  "scripts": {
+    "containers.uc.js": {
+      "include": ["chrome://browser/content/browser.xhtml"]
+    }
+  },
+  "fork": ["zen"]
+}

@@ -4,6 +4,7 @@ My mods for [Zen Browser](https://zen-browser.app), installed with [Sine](https:
 
 | Mod | What it does | Install URL |
 | --- | --- | --- |
+| [Containers](containers) | Open isolated Zen instances, each with its own color and icon | `https://github.com/Sn0wAlice/zen-mods/tree/main/containers` |
 | [Mute All](mute-all) | Mute / unmute all noisy tabs with a shortcut | `https://github.com/Sn0wAlice/zen-mods/tree/main/mute-all` |
 | [Quick New Tab](quick-new-tab) | `+` button in the address bar: click for a new tab, right-click for bookmarks | `https://github.com/Sn0wAlice/zen-mods/tree/main/quick-new-tab` |
 
